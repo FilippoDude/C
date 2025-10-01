@@ -7,35 +7,39 @@
 #include <arpa/inet.h>
 #include <sys/select.h>
 #include <string.h>
-#define BUFFER_SIZE 1024
+#include <string.h>
+#define BUFFER_SIZE 1024 // Grandezza massima di byte che riesce a leggere alla volta
 int receiveFrom(int socketId){
-	char buffer[BUFFER_SIZE];
-	struct sockaddr_in clientAddr;
-	socklen_t clientAddrLen = sizeof(clientAddr);
-	while (1) {
-        ssize_t bytesReceived = recvfrom(
+	char buffer[BUFFER_SIZE]; // Contenitore di byte con grandezza massima di 1024 byte
+	struct sockaddr_in addr;
+	socklen_t addrLen = sizeof(addr);
+	while (1) { // loop infinito che ascolta per messaggi
+        ssize_t byteRicevuti = recvfrom(
             socketId,
             buffer,
-            BUFFER_SIZE - 1,
+            BUFFER_SIZE, // Qui andiamo a mettere il numero di byte (Quindi la buffer size)
             0,
-            (struct sockaddr*)&clientAddr,
-            &clientAddrLen
+            (struct sockaddr*)&addr,
+            &addrLen
         );
 
-        if (bytesReceived < 0) {
+        if (byteRicevuti < 0) {
             perror("recvfrom");
             continue;
         }
 
-        buffer[bytesReceived] = '\0'; 
-
-        printf(
-            "Received %zd bytes from %s:%d: %s\n",
-            bytesReceived,
-            inet_ntoa(clientAddr.sin_addr),
-            ntohs(clientAddr.sin_port),
+        printf( // Print finale
+            "Ricevuti %zd byte da %s:%d: %s\n",
+            byteRicevuti,
+            inet_ntoa(addr.sin_addr),
+            ntohs(addr.sin_port),
             buffer
         );
+        
+        // Manda una risposta al client
+        char data[1024] = "Messaggio arrivato ";
+        strcat(data, buffer);
+        sendto(socketId, (void *) data, sizeof(data), 0, (struct sockaddr*) &addr, sizeof(addr));
     }
 }
 int main(int argc, char *argv[]) {
@@ -51,7 +55,6 @@ int main(int argc, char *argv[]) {
         close(socketId);
         return -1;
     }
-    perror("bind failed12332");
     receiveFrom(socketId);
     return -1;
 }

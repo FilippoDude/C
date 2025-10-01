@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <unistd.h>
+#include <stdio.h>
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -7,9 +8,11 @@
 #include <sys/select.h>
 #include <string.h>
 
+
+#define BUFFER_SIZE 1024 // Grandezza massima di byte che riesce a leggere alla volta
 int sendData(int socketId){
     struct sockaddr_in addr;
-    char data[] = "ciao";
+    char data[1024] = "ciao";
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = 0;
@@ -18,6 +21,33 @@ int sendData(int socketId){
     if(sendtoResult < 0){
         return -1;
     }
+    
+    // Aspetta risposta da parte del server
+    // Si riutilizza la variabile addr dichiarata prima
+    printf("Iniziata fase di ascolto per risposta da parte del server...\n");
+    char buffer[BUFFER_SIZE]; // Contenitore di byte con grandezza massima di 1024 byte
+    socklen_t addrLen = sizeof(addr);
+    ssize_t byteRicevuti = recvfrom(
+        socketId,
+        buffer,
+        BUFFER_SIZE, // Qui andiamo a mettere il numero di byte (Quindi la buffer size)
+        0,
+        (struct sockaddr*)&addr,
+        &addrLen
+    );
+
+    if (byteRicevuti < 0) {
+        perror("recvfrom");
+    }
+
+    printf( // Print finale
+        "Ricevuti %zd byte da %s:%d: %s\n",
+        byteRicevuti,
+        inet_ntoa(addr.sin_addr),
+        ntohs(addr.sin_port),
+        buffer
+    );
+    
     return 0;
 }
 

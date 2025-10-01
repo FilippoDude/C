@@ -40,3 +40,17 @@ Si, ed e di 65,507 bytes (per IPv4).
 Nel livello ip questi vengono comunque frammentati in pacchetti da 1500 byte.
 Ma se si sorpassa il limitie dei 65,507 byte viene dato un errore, e a questo punto si devono frammentare
 a livello application (quindi nel programma manualmente)
+
+
+Perche prima era messa la BUFFER_SIZE - 1 nel server?
+E' possibile che quando il messaggio venga mandato dal client la stringa non abbia il \0 alla fine.
+Per questo per sicurezza puo essere aggiunta direttamente sul server ogni volta.
+Rimossa perche non necessaria. 
+
+Cosa e' ssize_t?
+ssize_T e' un tipo che serve per rappresentare la grandezza di qualcosa in byte.
+Di base sarebbe size_t, la s aggiuntiva serve a indicare che e' signed e quindi puo' essere negativo
+o positivo
+
+Perche un altro sendto nel server?
+Il sendto serve per inviare una risposta al client, il client pero visto che siamo in udp deve comunque chiamare la funzione receivefrom
